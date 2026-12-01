@@ -1,0 +1,747 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2026-12-01T07:30:00.000Z",
+  "__export_source": "bra.test.suite:v1.0",
+  "resources": [
+    {
+      "_id": "wrk_bra_analyst_001",
+      "_type": "workspace",
+      "parentId": null,
+      "name": "BRA - Brasileirão Analyst API",
+      "description": "Coleção completa de testes (sucesso e falha) para os casos de uso do Torcedor (UC 01, UC 02, UC 04 e UC 05) da API Spring Boot.",
+      "scope": "collection"
+    },
+    {
+      "_id": "env_bra_base_001",
+      "_type": "environment",
+      "parentId": "wrk_bra_analyst_001",
+      "name": "Base Environment",
+      "data": {
+        "base_url": "http://localhost:8081/api/v1",
+        "torcedor_id": 1,
+        "clube_a_id": 1,
+        "clube_b_id": 2,
+        "atleta_id": 1,
+        "email_teste": "torcedor.teste@bra.local",
+        "senha_teste": "Senha@123"
+      }
+    },
+    {
+      "_id": "env_bra_local_001",
+      "_type": "environment",
+      "parentId": "env_bra_base_001",
+      "name": "Local Development (8081)",
+      "data": {
+        "base_url": "http://localhost:8081/api/v1"
+      }
+    },
+    {
+      "_id": "fld_uc01",
+      "_type": "request_group",
+      "parentId": "wrk_bra_analyst_001",
+      "name": "UC 01 - Manter Cadastro (Torcedor)",
+      "description": "CRUD completo de torcedores: criar, consultar, editar e excluir conta"
+    },
+    {
+      "_id": "req_uc01_create_ok",
+      "_type": "request",
+      "parentId": "fld_uc01",
+      "name": "[SUCESSO] 201 Created - Cadastrar novo torcedor",
+      "description": "Espera HTTP 201 Created retornando TorcedorResponseDTO com ID gerado.",
+      "url": "{{ _.base_url }}/torcedores",
+      "method": "POST",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 1,
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Fábio Torcedor Teste\",\n  \"email\": \"{{ _.email_teste }}\",\n  \"senha\": \"{{ _.senha_teste }}\",\n  \"clubeCoracaoId\": \"{{ _.clube_a_id }}\"\n}"
+      }
+    },
+    {
+      "_id": "req_uc01_create_fail_409",
+      "_type": "request",
+      "parentId": "fld_uc01",
+      "name": "[FALHA] 409 Conflict - Cadastrar com e-mail já existente",
+      "description": "Espera HTTP 409 Conflict (ConflitoDadosException).",
+      "url": "{{ _.base_url }}/torcedores",
+      "method": "POST",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 2,
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Outro Usuário\",\n  \"email\": \"{{ _.email_teste }}\",\n  \"senha\": \"{{ _.senha_teste }}\",\n  \"clubeCoracaoId\": \"{{ _.clube_a_id }}\"\n}"
+      }
+    },
+    {
+      "_id": "req_uc01_create_fail_400",
+      "_type": "request",
+      "parentId": "fld_uc01",
+      "name": "[FALHA] 400 Bad Request - Cadastro com e-mail inválido e senha curta (<6)",
+      "description": "Espera HTTP 400 Bad Request com lista de erros de Bean Validation.",
+      "url": "{{ _.base_url }}/torcedores",
+      "method": "POST",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 3,
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"\",\n  \"email\": \"email-sem-arroba\",\n  \"senha\": \"123\",\n  \"clubeCoracaoId\": 1\n}"
+      }
+    },
+    {
+      "_id": "req_uc01_create_fail_404",
+      "_type": "request",
+      "parentId": "fld_uc01",
+      "name": "[FALHA] 404 Not Found - Cadastro com clubeCoracaoId inexistente",
+      "description": "Espera HTTP 404 Not Found (RecursoNaoEncontradoException).",
+      "url": "{{ _.base_url }}/torcedores",
+      "method": "POST",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 4,
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Torcedor Sem Clube\",\n  \"email\": \"novo.unico@bra.local\",\n  \"senha\": \"{{ _.senha_teste }}\",\n  \"clubeCoracaoId\": 999999\n}"
+      }
+    },
+    {
+      "_id": "req_uc01_get_ok",
+      "_type": "request",
+      "parentId": "fld_uc01",
+      "name": "[SUCESSO] 200 OK - Consultar perfil do torcedor por ID",
+      "description": "Espera HTTP 200 OK com dados do torcedor.",
+      "url": "{{ _.base_url }}/torcedores/{{ _.torcedor_id }}",
+      "method": "GET",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 5,
+      "body": {}
+    },
+    {
+      "_id": "req_uc01_get_fail_404",
+      "_type": "request",
+      "parentId": "fld_uc01",
+      "name": "[FALHA] 404 Not Found - Consultar torcedor inexistente",
+      "description": "Espera HTTP 404 Not Found.",
+      "url": "{{ _.base_url }}/torcedores/999999",
+      "method": "GET",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 6,
+      "body": {}
+    },
+    {
+      "_id": "req_uc01_put_ok",
+      "_type": "request",
+      "parentId": "fld_uc01",
+      "name": "[SUCESSO] 200 OK - Editar cadastro do torcedor",
+      "description": "Espera HTTP 200 OK com dados atualizados.",
+      "url": "{{ _.base_url }}/torcedores/{{ _.torcedor_id }}",
+      "method": "PUT",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 7,
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Fábio Torcedor Editado\",\n  \"email\": \"{{ _.email_teste }}\",\n  \"novaSenha\": \"{{ _.senha_teste }}\",\n  \"clubeCoracaoId\": \"{{ _.clube_b_id }}\"\n}"
+      }
+    },
+    {
+      "_id": "req_uc01_put_fail_400",
+      "_type": "request",
+      "parentId": "fld_uc01",
+      "name": "[FALHA] 400 Bad Request - Editar cadastro com novaSenha menor que 6 caracteres",
+      "description": "Espera HTTP 400 Bad Request.",
+      "url": "{{ _.base_url }}/torcedores/{{ _.torcedor_id }}",
+      "method": "PUT",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 8,
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Fábio Torcedor Editado\",\n  \"email\": \"{{ _.email_teste }}\",\n  \"novaSenha\": \"12\",\n  \"clubeCoracaoId\": \"{{ _.clube_b_id }}\"\n}"
+      }
+    },
+    {
+      "_id": "req_uc01_put_fail_404",
+      "_type": "request",
+      "parentId": "fld_uc01",
+      "name": "[FALHA] 404 Not Found - Editar torcedor inexistente",
+      "description": "Espera HTTP 404 Not Found.",
+      "url": "{{ _.base_url }}/torcedores/999999",
+      "method": "PUT",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 9,
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"nome\": \"Inexistente\",\n  \"email\": \"inexistente@bra.local\",\n  \"novaSenha\": \"Senha@123\",\n  \"clubeCoracaoId\": 1\n}"
+      }
+    },
+    {
+      "_id": "req_uc01_del_fail_404",
+      "_type": "request",
+      "parentId": "fld_uc01",
+      "name": "[FALHA] 404 Not Found - Excluir torcedor inexistente",
+      "description": "Espera HTTP 404 Not Found.",
+      "url": "{{ _.base_url }}/torcedores/999999",
+      "method": "DELETE",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 10,
+      "body": {}
+    },
+    {
+      "_id": "req_uc01_del_ok",
+      "_type": "request",
+      "parentId": "fld_uc01",
+      "name": "[SUCESSO] 204 No Content - Excluir conta do torcedor (Executar por último)",
+      "description": "Espera HTTP 204 No Content. Executar após concluir os testes dos demais UCs que usam o torcedor_id.",
+      "url": "{{ _.base_url }}/torcedores/{{ _.torcedor_id }}",
+      "method": "DELETE",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 11,
+      "body": {}
+    },
+    {
+      "_id": "fld_uc02",
+      "_type": "request_group",
+      "parentId": "wrk_bra_analyst_001",
+      "name": "UC 02 - Fazer Login (Autenticação)",
+      "description": "Testes do endpoint POST /auth/login"
+    },
+    {
+      "_id": "req_uc02_ok",
+      "_type": "request",
+      "parentId": "fld_uc02",
+      "name": "[SUCESSO] 200 OK - Login com credenciais válidas",
+      "description": "Espera HTTP 200 OK retornando objeto torcedor e mensagem 'Login realizado com sucesso.'",
+      "url": "{{ _.base_url }}/auth/login",
+      "method": "POST",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 1,
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"{{ _.email_teste }}\",\n  \"senha\": \"{{ _.senha_teste }}\"\n}"
+      }
+    },
+    {
+      "_id": "req_uc02_fail_401_senha",
+      "_type": "request",
+      "parentId": "fld_uc02",
+      "name": "[FALHA] 401 Unauthorized - Senha incorreta",
+      "description": "Espera HTTP 401 Unauthorized (CredenciaisInvalidasException).",
+      "url": "{{ _.base_url }}/auth/login",
+      "method": "POST",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 2,
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"{{ _.email_teste }}\",\n  \"senha\": \"SenhaErrada@999\"\n}"
+      }
+    },
+    {
+      "_id": "req_uc02_fail_401_email",
+      "_type": "request",
+      "parentId": "fld_uc02",
+      "name": "[FALHA] 401 Unauthorized - E-mail não cadastrado",
+      "description": "Espera HTTP 401 Unauthorized.",
+      "url": "{{ _.base_url }}/auth/login",
+      "method": "POST",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 3,
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"nao.existe@bra.local\",\n  \"senha\": \"{{ _.senha_teste }}\"\n}"
+      }
+    },
+    {
+      "_id": "req_uc02_fail_400",
+      "_type": "request",
+      "parentId": "fld_uc02",
+      "name": "[FALHA] 400 Bad Request - Campos em branco ou e-mail mal formatado",
+      "description": "Espera HTTP 400 Bad Request.",
+      "url": "{{ _.base_url }}/auth/login",
+      "method": "POST",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 4,
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"email\": \"formato_invalido\",\n  \"senha\": \"\"\n}"
+      }
+    },
+    {
+      "_id": "fld_uc04",
+      "_type": "request_group",
+      "parentId": "wrk_bra_analyst_001",
+      "name": "UC 04 - Ver Estatísticas dos Atletas e Favoritos",
+      "description": "Consulta de clubes, elencos, detalhes de atletas e gestão de favoritos"
+    },
+    {
+      "_id": "req_uc04_clubes_ok",
+      "_type": "request",
+      "parentId": "fld_uc04",
+      "name": "[SUCESSO] 200 OK - Listar todos os clubes da Série A",
+      "description": "Espera HTTP 200 OK com lista ordenada de clubes.",
+      "url": "{{ _.base_url }}/clubes",
+      "method": "GET",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 1,
+      "body": {}
+    },
+    {
+      "_id": "req_uc04_atletas_ok",
+      "_type": "request",
+      "parentId": "fld_uc04",
+      "name": "[SUCESSO] 200 OK - Listar atletas do clube (Linha + torcedorId para ordenação de favoritos)",
+      "description": "Espera HTTP 200 OK com atletas favoritados no topo da lista.",
+      "url": "{{ _.base_url }}/clubes/{{ _.clube_a_id }}/atletas",
+      "method": "GET",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [
+        {
+          "name": "posicao",
+          "value": "Linha"
+        },
+        {
+          "name": "torcedorId",
+          "value": "{{ _.torcedor_id }}"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": 2,
+      "body": {}
+    },
+    {
+      "_id": "req_uc04_atletas_fail_404",
+      "_type": "request",
+      "parentId": "fld_uc04",
+      "name": "[FALHA] 404 Not Found - Listar atletas de clube inexistente",
+      "description": "Espera HTTP 404 Not Found.",
+      "url": "{{ _.base_url }}/clubes/999999/atletas",
+      "method": "GET",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 3,
+      "body": {}
+    },
+    {
+      "_id": "req_uc04_atletas_fail_422",
+      "_type": "request",
+      "parentId": "fld_uc04",
+      "name": "[FALHA] 422 Unprocessable Content - Filtro de posição inválido",
+      "description": "Espera HTTP 422 Unprocessable Content ('Posicao invalida. Valores aceitos: Goleiro ou Linha.').",
+      "url": "{{ _.base_url }}/clubes/{{ _.clube_a_id }}/atletas",
+      "method": "GET",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [
+        {
+          "name": "posicao",
+          "value": "Tecnico"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": 4,
+      "body": {}
+    },
+    {
+      "_id": "req_uc04_detalhe_ok",
+      "_type": "request",
+      "parentId": "fld_uc04",
+      "name": "[SUCESSO] 200 OK - Consultar estatísticas individuais de um atleta",
+      "description": "Espera HTTP 200 OK com estatisticasGoleiro ou estatisticasLinha.",
+      "url": "{{ _.base_url }}/atletas/{{ _.atleta_id }}/estatisticas",
+      "method": "GET",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [
+        {
+          "name": "torcedorId",
+          "value": "{{ _.torcedor_id }}"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": 5,
+      "body": {}
+    },
+    {
+      "_id": "req_uc04_detalhe_fail_404",
+      "_type": "request",
+      "parentId": "fld_uc04",
+      "name": "[FALHA] 404 Not Found - Consultar estatísticas de atleta inexistente",
+      "description": "Espera HTTP 404 Not Found.",
+      "url": "{{ _.base_url }}/atletas/999999/estatisticas",
+      "method": "GET",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 6,
+      "body": {}
+    },
+    {
+      "_id": "req_uc04_fav_ok",
+      "_type": "request",
+      "parentId": "fld_uc04",
+      "name": "[SUCESSO] 200 OK - Favoritar atleta",
+      "description": "Espera HTTP 200 OK retornando atletaId na lista atletasFavoritosIds.",
+      "url": "{{ _.base_url }}/torcedores/{{ _.torcedor_id }}/favoritos/{{ _.atleta_id }}",
+      "method": "POST",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 7,
+      "body": {}
+    },
+    {
+      "_id": "req_uc04_fav_fail_404",
+      "_type": "request",
+      "parentId": "fld_uc04",
+      "name": "[FALHA] 404 Not Found - Favoritar atleta inexistente",
+      "description": "Espera HTTP 404 Not Found.",
+      "url": "{{ _.base_url }}/torcedores/{{ _.torcedor_id }}/favoritos/999999",
+      "method": "POST",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 8,
+      "body": {}
+    },
+    {
+      "_id": "req_uc04_unfav_ok",
+      "_type": "request",
+      "parentId": "fld_uc04",
+      "name": "[SUCESSO] 200 OK - Desfavoritar atleta",
+      "description": "Espera HTTP 200 OK removendo atletaId dos favoritos.",
+      "url": "{{ _.base_url }}/torcedores/{{ _.torcedor_id }}/favoritos/{{ _.atleta_id }}",
+      "method": "DELETE",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 9,
+      "body": {}
+    },
+    {
+      "_id": "req_uc04_unfav_fail_404",
+      "_type": "request",
+      "parentId": "fld_uc04",
+      "name": "[FALHA] 404 Not Found - Desfavoritar com torcedor inexistente",
+      "description": "Espera HTTP 404 Not Found.",
+      "url": "{{ _.base_url }}/torcedores/999999/favoritos/{{ _.atleta_id }}",
+      "method": "DELETE",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": 10,
+      "body": {}
+    },
+    {
+      "_id": "fld_uc05",
+      "_type": "request_group",
+      "parentId": "wrk_bra_analyst_001",
+      "name": "UC 05 - Comparar Clubes",
+      "description": "Testes do endpoint GET /clubes/comparacao"
+    },
+    {
+      "_id": "req_uc05_ok",
+      "_type": "request",
+      "parentId": "fld_uc05",
+      "name": "[SUCESSO] 200 OK - Comparar dois clubes distintos da Série A",
+      "description": "Espera HTTP 200 OK com resumo de timeA, timeB e chancesPartida (Poisson).",
+      "url": "{{ _.base_url }}/clubes/comparacao",
+      "method": "GET",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [
+        {
+          "name": "timeAId",
+          "value": "{{ _.clube_a_id }}"
+        },
+        {
+          "name": "timeBId",
+          "value": "{{ _.clube_b_id }}"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": 1,
+      "body": {}
+    },
+    {
+      "_id": "req_uc05_fail_422_iguais",
+      "_type": "request",
+      "parentId": "fld_uc05",
+      "name": "[FALHA] 422 Unprocessable Content - Comparar o mesmo clube contra si mesmo",
+      "description": "Espera HTTP 422 Unprocessable Content ('Selecione dois clubes diferentes para realizar a comparacao.').",
+      "url": "{{ _.base_url }}/clubes/comparacao",
+      "method": "GET",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [
+        {
+          "name": "timeAId",
+          "value": "{{ _.clube_a_id }}"
+        },
+        {
+          "name": "timeBId",
+          "value": "{{ _.clube_a_id }}"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": 2,
+      "body": {}
+    },
+    {
+      "_id": "req_uc05_fail_404",
+      "_type": "request",
+      "parentId": "fld_uc05",
+      "name": "[FALHA] 404 Not Found - Comparar com clube B inexistente",
+      "description": "Espera HTTP 404 Not Found.",
+      "url": "{{ _.base_url }}/clubes/comparacao",
+      "method": "GET",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [
+        {
+          "name": "timeAId",
+          "value": "{{ _.clube_a_id }}"
+        },
+        {
+          "name": "timeBId",
+          "value": "999999"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": 3,
+      "body": {}
+    },
+    {
+      "_id": "req_uc05_fail_400_missing",
+      "_type": "request",
+      "parentId": "fld_uc05",
+      "name": "[FALHA] 400 Bad Request - Parâmetro timeBId ausente",
+      "description": "Espera HTTP 400 Bad Request por MissingServletRequestParameterException.",
+      "url": "{{ _.base_url }}/clubes/comparacao",
+      "method": "GET",
+      "headers": [
+        {
+          "name": "Accept",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [
+        {
+          "name": "timeAId",
+          "value": "{{ _.clube_a_id }}"
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": 4,
+      "body": {}
+    }
+  ]
+}
